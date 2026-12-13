@@ -1,9 +1,9 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:campus_notify_ai/auth/auth_controller.dart';
-import 'package:campus_notify_ai/auth/token_store.dart';
-import 'package:campus_notify_ai/messaging/push_service.dart';
-import 'package:campus_notify_ai/router/app_router.dart';
+import 'package:week12_testing_quality_assurance/auth/auth_controller.dart';
+import 'package:week12_testing_quality_assurance/auth/token_store.dart';
+import 'package:week12_testing_quality_assurance/messaging/push_service.dart';
+import 'package:week12_testing_quality_assurance/router/app_router.dart';
 
 void main() {
   group('routeFromMessage', () {

@@ -1,10 +1,10 @@
-import 'package:campus_notify_ai/ai/ai_exception.dart';
-import 'package:campus_notify_ai/ai/ai_key_store.dart';
-import 'package:campus_notify_ai/ai/ai_models.dart';
-import 'package:campus_notify_ai/ai/ai_providers.dart';
-import 'package:campus_notify_ai/ai/ai_service.dart';
-import 'package:campus_notify_ai/core/app_theme.dart';
-import 'package:campus_notify_ai/pages/ai_chat_page.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_exception.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_key_store.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_models.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_providers.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_service.dart';
+import 'package:week12_testing_quality_assurance/core/app_theme.dart';
+import 'package:week12_testing_quality_assurance/pages/ai_chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,0 +1,23 @@
+name: flutter_secure_storage_windows
+description: >-
+  Pure-Dart Windows implementation of flutter_secure_storage. Dipakai untuk
+  build desktop yang tidak memiliki komponen C++ ATL di Visual Studio.
+version: 4.2.2
+publish_to: 'none'
+
+environment:
+  sdk: ^3.8.0
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage_platform_interface: ^2.1.0
+  shared_preferences: ^2.5.6
+
+flutter:
+  plugin:
+    implements: flutter_secure_storage
+    platforms:
+      windows:
+        dartPluginClass: FlutterSecureStorageWindows

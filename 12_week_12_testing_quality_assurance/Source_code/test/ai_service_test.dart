@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:campus_notify_ai/ai/ai_config.dart';
-import 'package:campus_notify_ai/ai/ai_exception.dart';
-import 'package:campus_notify_ai/ai/ai_models.dart';
-import 'package:campus_notify_ai/ai/ai_service.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_config.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_exception.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_models.dart';
+import 'package:week12_testing_quality_assurance/ai/ai_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
