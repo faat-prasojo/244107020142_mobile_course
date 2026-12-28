@@ -41,6 +41,14 @@ class TelemetryService {
   TelemetryMode get mode => _mode;
   List<TelemetryEvent> get recentEvents => List.unmodifiable(_events);
 
+  /// Log hanya aktif pada debug. Build release tidak mencetak event/parameter
+  /// ke logcat (SEC-006).
+  void _log(String message) {
+    if (kDebugMode) {
+      debugPrint(message);
+    }
+  }
+
   Future<void> initialize() async {
     try {
       if (Firebase.apps.isEmpty) {
@@ -51,10 +59,10 @@ class TelemetryService {
       await _analytics!.setAnalyticsCollectionEnabled(true);
       await _crashlytics!.setCrashlyticsCollectionEnabled(true);
       _mode = TelemetryMode.firebase;
-      debugPrint('Telemetry: Firebase aktif.');
+      _log('Telemetry: Firebase aktif.');
     } catch (error) {
       _mode = TelemetryMode.local;
-      debugPrint(
+      _log(
         'Telemetry: Firebase tidak tersedia (${error.runtimeType}); '
         'memakai fallback lokal.',
       );
@@ -79,11 +87,11 @@ class TelemetryService {
         await _analytics!.logEvent(name: name, parameters: safeParameters);
         return;
       } catch (error) {
-        debugPrint('Telemetry: gagal mengirim event (${error.runtimeType}).');
+        _log('Telemetry: gagal mengirim event (${error.runtimeType}).');
       }
     }
 
-    debugPrint('TELEMETRY event=$name params=$safeParameters');
+    _log('TELEMETRY event=$name params=$safeParameters');
   }
 
   Future<void> recordError(
@@ -104,11 +112,11 @@ class TelemetryService {
         await _crashlytics!.recordError(error, stackTrace, fatal: fatal);
         return;
       } catch (caught) {
-        debugPrint('Telemetry: gagal mengirim error (${caught.runtimeType}).');
+        _log('Telemetry: gagal mengirim error (${caught.runtimeType}).');
       }
     }
 
-    debugPrint('TELEMETRY error=${error.runtimeType} fatal=$fatal');
+    _log('TELEMETRY error=${error.runtimeType} fatal=$fatal');
   }
 
   void _remember(TelemetryEvent event) {
