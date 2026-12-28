@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,8 @@ import '../../../../core/security/key_store.dart';
 /// - API key **hanya** disimpan di secure storage (Keystore/Keychain).
 /// - Nilai plaintext lama pada `SharedPreferences` dimigrasikan satu kali lalu
 ///   dihapus, sehingga tidak ada salinan tidak terenkripsi yang tertinggal.
+/// - API key dikirim melalui header `x-goog-api-key`, tidak pernah pada URL.
+/// - Pesan error tidak memuat potongan API key.
 class AiRemoteDatasource {
   AiRemoteDatasource({KeyStore? keyStore, http.Client? client})
     : _keyStore = keyStore ?? SecureKeyStore(),
@@ -111,21 +114,20 @@ class AiRemoteDatasource {
 
     final apiKey = rawKey.trim();
 
-    // Validasi format: Menerima format klasik (AIza...) maupun format Authorization Key baru Google AI Studio (AQ....)
+    // Validasi format tanpa menampilkan potongan key pada pesan.
     if (!apiKey.startsWith('AIza') && !apiKey.startsWith('AQ.')) {
-      final prefix = apiKey.length >= 6 ? apiKey.substring(0, 6) : apiKey;
       return _generateOfflineFallback(
         question,
-        reason:
-            'Format kunci "$prefix..." tidak dikenali. Pastikan menyalin Google API key dari aistudio.google.com/app/apikey (diawali "AQ." atau "AIza").',
+        reason: 'Format kunci tidak dikenali. Pastikan menyalin Google API key dari aistudio.google.com/app/apikey (diawali "AQ." atau "AIza").',
       );
     }
 
     String lastError = '';
 
     for (final model in _models) {
+      // SEC-002: API key tidak lagi ditempel pada query string.
       final endpoint =
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey';
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent';
       try {
         final uri = Uri.parse(endpoint);
         final response = await _client
@@ -133,6 +135,7 @@ class AiRemoteDatasource {
               uri,
               headers: {
                 'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
               },
               body: jsonEncode({
                 'contents': [
@@ -174,7 +177,7 @@ class AiRemoteDatasource {
               lastError = '[$model HTTP ${response.statusCode}]';
             }
           } catch (_) {
-            lastError = '[$model HTTP ${response.statusCode}] ${response.body}';
+            lastError = '[$model HTTP ${response.statusCode}]';
           }
 
           // Jika API key salah (400) atau akses ditolak (403), tidak perlu mencoba model lain
@@ -187,8 +190,9 @@ class AiRemoteDatasource {
         }
       } on TimeoutException {
         lastError = '[$model] Waktu permintaan habis (timeout 8 detik).';
-      } catch (e) {
-        lastError = '[$model] $e';
+      } catch (_) {
+        // SEC-003: jangan menampilkan detail exception mentah (bisa memuat URL).
+        lastError = '[$model] Gagal menghubungi layanan.';
       }
     }
 
@@ -199,6 +203,12 @@ class AiRemoteDatasource {
   }
 
   String _generateOfflineFallback(String question, {String? reason}) {
+    if (kDebugMode) {
+      debugPrint(
+        'AI offline fallback untuk pertanyaan ${question.length} karakter.',
+      );
+    }
+
     final lower = question.toLowerCase();
     String tips = '';
     if (lower.contains('catatan') || lower.contains('note')) {
