@@ -336,8 +336,6 @@ dan APK release 21,2 MB sebagaimana bagian 5 dan 9.
 ## 12. Referensi
 
 - [Codelab Minggu 13: CI/CD Automation](https://jti-polinema.github.io/flutter-codelab/13-minggu-13-ci-cd-automation/index.html)
-- [`docs/ci-cd-report.md`](docs/ci-cd-report.md)
-- [`docs/ci-cd-findings.md`](docs/ci-cd-findings.md)
 - [GitHub Actions documentation](https://docs.github.com/actions)
 - [Continuous delivery with Flutter](https://docs.flutter.dev/deployment/cd)
 - [Build and release an Android app](https://docs.flutter.dev/deployment/android)
