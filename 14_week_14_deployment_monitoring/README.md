@@ -1,11 +1,6 @@
 # Clean Architecture Notes — Week 14 Deployment & Monitoring
 
-Laporan praktikum Minggu 14 berdasarkan codelab
-[Deployment & Monitoring](https://jti-polinema.github.io/flutter-codelab/14-minggu-14-deployment-monitoring/index.html).
-
 ## 1. Tujuan Pembelajaran
-
-Setelah praktikum ini, target yang ingin dicapai:
 
 - menjelaskan alur kandidat rilis hingga pengujian beta;
 - menyiapkan versi aplikasi dan Android App Bundle (AAB) untuk pengujian
@@ -252,19 +247,11 @@ dipicu oleh kode setelah penyimpanan catatan berhasil.
 ## 13. Refleksi
 
 1. **Bukti apa yang diperlukan sebelum memperluas distribusi beta?**
-   Hasil format/analyze/test pada commit kandidat, AAB yang tertandatangani
-   dengan benar, catatan versi/build dan commit, bukti distribusi ke tester,
-   laporan hasil uji perangkat, serta event dan crash yang terverifikasi di
-   dashboard monitoring.
+   Hasil format/analyze/test pada commit kandidat, AAB yang tertandatangani dengan benar, catatan versi/build dan commit, bukti distribusi ke tester,laporan hasil uji perangkat, serta event dan crash yang terverifikasi di dashboard monitoring.
 2. **Bagaimana memutuskan untuk menahan atau melanjutkan rilis?**
-   Tahan rilis jika ada crash pada alur utama, masalah keamanan/data pribadi,
-   atau dampak signifikan pada pengguna. Lanjutkan jika tidak ada masalah
-   kritis, sinyal monitoring stabil, temuan tester sudah ditangani, dan bukti
-   verifikasi lengkap.
+   Tahan rilis jika ada crash pada alur utama, masalah keamanan/data pribadi, atau dampak signifikan pada pengguna. Lanjutkan jika tidak ada masalah kritis, sinyal monitoring stabil, temuan tester sudah ditangani, dan bukti verifikasi lengkap.
 3. **Data apa yang tidak perlu dikirim ke layanan monitoring?**
-   Isi catatan, judul, email, token, API key, password, ID pengguna, data
-   pribadi, URL privat, dan payload sensitif lainnya. Cukup kirim event agregat
-   dan parameter aman seperti nama layar atau jenis fitur.
+   Isi catatan, judul, email, token, API key, password, ID pengguna, data pribadi, URL privat, dan payload sensitif lainnya. Cukup kirim event agregat dan parameter aman seperti nama layar atau jenis fitur.
 
 ## 14. Referensi
 
