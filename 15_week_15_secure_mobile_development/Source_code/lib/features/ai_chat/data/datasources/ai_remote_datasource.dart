@@ -1,24 +1,28 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/security/key_store.dart';
+
+/// Datasource AI yang memanggil Google Gemini.
+///
+/// Catatan keamanan (Week 15):
+/// - API key **hanya** disimpan di secure storage (Keystore/Keychain).
+/// - Nilai plaintext lama pada `SharedPreferences` dimigrasikan satu kali lalu
+///   dihapus, sehingga tidak ada salinan tidak terenkripsi yang tertinggal.
 class AiRemoteDatasource {
-  AiRemoteDatasource({FlutterSecureStorage? storage, http.Client? client})
-    : _storage = storage ?? const FlutterSecureStorage(),
+  AiRemoteDatasource({KeyStore? keyStore, http.Client? client})
+    : _keyStore = keyStore ?? SecureKeyStore(),
       _client = client ?? http.Client();
 
-  final FlutterSecureStorage _storage;
+  final KeyStore _keyStore;
   final http.Client _client;
+
   static const _apiKeyStorageKey = 'ai_api_key';
 
-  /// Cache API key di memori.
-  ///
-  /// Sebelum optimasi, setiap pesan memicu dua platform channel
-  /// (`FlutterSecureStorage.read` + `SharedPreferences.getInstance`), sehingga
-  /// ada latensi tambahan sebelum request jaringan dikirim.
+  /// Cache API key di memori untuk mengurangi platform channel round-trip.
   String? _cachedApiKey;
 
   // Daftar model aktif Google Gemini yang terverifikasi cepat dan stabil:
@@ -38,19 +42,24 @@ class AiRemoteDatasource {
     if (cached != null) return cached;
 
     try {
-      final secureVal = await _storage.read(key: _apiKeyStorageKey);
+      final secureVal = await _keyStore.read(_apiKeyStorageKey);
       if (secureVal != null && secureVal.trim().isNotEmpty) {
         return _cachedApiKey = secureVal.trim();
       }
-    } catch (_) {}
+    } catch (_) {
+      // Secure storage tidak tersedia; jangan jatuh ke penyimpanan plaintext.
+    }
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final prefVal = prefs.getString(_apiKeyStorageKey);
-      if (prefVal != null && prefVal.trim().isNotEmpty) {
-        return _cachedApiKey = prefVal.trim();
-      }
-    } catch (_) {}
+    // Migrasi satu kali dari penyimpanan plaintext lama (SEC-001).
+    final legacy = await _readLegacyPlaintext();
+    if (legacy != null && legacy.trim().isNotEmpty) {
+      final clean = legacy.trim();
+      try {
+        await _keyStore.write(_apiKeyStorageKey, clean);
+      } catch (_) {}
+      await _deleteLegacyPlaintext();
+      return _cachedApiKey = clean;
+    }
 
     return null;
   }
@@ -58,13 +67,36 @@ class AiRemoteDatasource {
   Future<void> saveApiKey(String key) async {
     final cleanKey = key.trim();
     _cachedApiKey = cleanKey.isEmpty ? null : cleanKey;
-    try {
-      await _storage.write(key: _apiKeyStorageKey, value: cleanKey);
-    } catch (_) {}
 
     try {
+      if (cleanKey.isEmpty) {
+        await _keyStore.delete(_apiKeyStorageKey);
+      } else {
+        await _keyStore.write(_apiKeyStorageKey, cleanKey);
+      }
+    } catch (_) {
+      // Jika secure storage gagal, jangan pernah menulis ke plaintext.
+    }
+
+    // Bersihkan salinan plaintext lama bila ada.
+    await _deleteLegacyPlaintext();
+  }
+
+  Future<String?> _readLegacyPlaintext() async {
+    try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_apiKeyStorageKey, cleanKey);
+      return prefs.getString(_apiKeyStorageKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _deleteLegacyPlaintext() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey(_apiKeyStorageKey)) {
+        await prefs.remove(_apiKeyStorageKey);
+      }
     } catch (_) {}
   }
 
@@ -101,7 +133,6 @@ class AiRemoteDatasource {
               uri,
               headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey,
               },
               body: jsonEncode({
                 'contents': [
