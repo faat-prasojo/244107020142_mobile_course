@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:campus_notify_ai/ai/ai_chat_controller.dart';
-import 'package:campus_notify_ai/ai/ai_exception.dart';
-import 'package:campus_notify_ai/ai/ai_key_store.dart';
-import 'package:campus_notify_ai/ai/ai_models.dart';
-import 'package:campus_notify_ai/ai/ai_providers.dart';
-import 'package:campus_notify_ai/ai/ai_service.dart';
+import 'package:week13_ci_cd_automation/ai/ai_chat_controller.dart';
+import 'package:week13_ci_cd_automation/ai/ai_exception.dart';
+import 'package:week13_ci_cd_automation/ai/ai_key_store.dart';
+import 'package:week13_ci_cd_automation/ai/ai_models.dart';
+import 'package:week13_ci_cd_automation/ai/ai_providers.dart';
+import 'package:week13_ci_cd_automation/ai/ai_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

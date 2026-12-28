@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet permission required for Gemini AI API calls -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="_13_week_13_ci_cd_automation"
+        android:label="Catatan Mobile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
