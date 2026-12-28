@@ -1,6 +1,5 @@
 # Clean Architecture Notes — Week 13 CI/CD Automation
 
-
 ## 1. Tujuan Pembelajaran
 
 - menjelaskan alur CI/CD dari commit hingga artefak aplikasi;
@@ -68,8 +67,8 @@ request.
 
 ## 4. Konfigurasi Workflow CI/CD
 
-Workflow diletakkan di root repositori pada `.github/workflows/flutter-ci.yml`
-dan diarahkan ke folder project Week 13:
+Contoh konfigurasi workflow CI/CD (path di root repositori:
+`.github/workflows/flutter-ci.yml`) untuk folder project Week 13:
 
 ```yaml
 name: Flutter CI
@@ -285,7 +284,46 @@ Screenshot menunjukkan Gradle task `assembleRelease` berhasil membangun
 
 Screenshot tersimpan di folder [`screenshot/`](screenshot/).
 
-## 10. Refleksi
+## 10. Penjelasan Dokumentasi Pendukung (`docs/`)
+
+Folder `docs/` menyimpan analisis terperinci yang menjadi lampiran laporan ini.
+
+### 10.1 `docs/ci-cd-report.md` — Laporan CI/CD
+
+Dokumen ini menjelaskan:
+
+- ringkasan workflow `Flutter CI`, trigger, permission, runner, dan concurrency;
+- perbandingan lingkungan lokal dan CI serta alasan versi Flutter dipin;
+- alur sembilan tahap pipeline dari checkout hingga upload artefak;
+- konfigurasi `working-directory`, quality check, build APK/AAB, dan upload
+  artefak `android-builds`;
+- hasil verifikasi lokal untuk format, analyze, test, dan build;
+- riwayat eksekusi CI: run pertama gagal pada step Analyze karena versi Flutter
+  belum dipin, lalu run kedua sukses setelah versi Flutter dan action diperbaiki;
+- rincian artefak, retensi 7 hari, versioning, batasan/risiko rilis, dan langkah
+  verifikasi ulang.
+
+### 10.2 `docs/ci-cd-findings.md` — Temuan dan Perbaikan
+
+Dokumen ini mencatat 8 temuan utama beserta gejala, akar masalah, perbaikan,
+dan pelajarannya:
+
+| # | Temuan | Status |
+|---|---|---|
+| 1 | Versi Flutter belum dipin (`channel: stable`) sehingga Analyze gagal di CI | Diperbaiki dengan pin versi Flutter |
+| 2 | Action lama masih memakai Node.js 20 | Diperbaiki ke action versi baru |
+| 3 | Path artefak tidak mengikuti `working-directory` | Diperbaiki dengan prefix folder |
+| 4 | Gradle wrapper tidak di-commit | Diverifikasi, build mengandalkan injeksi Flutter |
+| 5 | Release masih ditandatangani debug key | Belum, perlu keystore produksi |
+| 6 | Penanganan API key AI (fallback `shared_preferences`, key di query parameter) | Belum, perlu peninjauan keamanan |
+| 7 | Action dipin ke tag major, belum commit SHA | Belum, peningkatan supply chain |
+| 8 | Semua push memicu build penuh | Belum, dapat memakai `paths-ignore` |
+
+Dokumen `docs/` merupakan catatan analisis saat pipeline disusun. Hasil
+verifikasi terbaru pada README ini menggunakan Flutter 3.50.4, 104 test lulus,
+dan APK release 21,2 MB sebagaimana bagian 5 dan 9.
+
+## 11. Refleksi
 
 1. **Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?**
    Format yang tidak konsisten, lint/deprecation import `flutter/material.dart` pada Flutter 3.50.4, kegagalan unit/widget test, serta ketidaksesuaian konfigurasi build seperti versi AGP yang di bawah minimum Flutter.
@@ -295,9 +333,11 @@ Screenshot tersimpan di folder [`screenshot/`](screenshot/).
    rilis?**
    Konfigurasi release signing/keystore, pengelolaan GitHub Actions Secrets, unggah ke Play Store, peninjauan izin dan konfigurasi Firebase, serta pengujian fungsional dan keamanan pada perangkat nyata.
 
-## 11. Referensi
+## 12. Referensi
 
 - [Codelab Minggu 13: CI/CD Automation](https://jti-polinema.github.io/flutter-codelab/13-minggu-13-ci-cd-automation/index.html)
+- [`docs/ci-cd-report.md`](docs/ci-cd-report.md)
+- [`docs/ci-cd-findings.md`](docs/ci-cd-findings.md)
 - [GitHub Actions documentation](https://docs.github.com/actions)
 - [Continuous delivery with Flutter](https://docs.flutter.dev/deployment/cd)
 - [Build and release an Android app](https://docs.flutter.dev/deployment/android)
