@@ -15,7 +15,7 @@ Dokumen pendukung:
 - [Security Review](docs/security-review.md)
 - [Risk Register](docs/risk-register.md)
 
-## 2. Pemetaan OWASP Mobile Top 10 (2024)
+## 2. Pemetaan OWASP Mobile Top 10 
 
 | Kode | Risiko | Relevansi pada aplikasi ini | Penanganan |
 |---|---|---|---|
